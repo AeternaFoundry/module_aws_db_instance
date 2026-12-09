@@ -73,6 +73,7 @@ Optional:
     - upgrade_storage_config
     - username
     - vpc_security_group_ids
+    - warning_event_categories
     - blue_green_update (block):
         - enabled (optional)
     - restore_to_point_in_time (block):
@@ -87,10 +88,50 @@ Optional:
         - ingestion_role (required)
         - source_engine (required)
         - source_engine_version (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - update (optional)
 EOT
 
   type = map(object({
     instance_class                        = string
+    allocated_storage                     = optional(number)
+    allow_major_version_upgrade           = optional(bool)
+    apply_immediately                     = optional(bool)
+    auto_minor_version_upgrade            = optional(bool)
+    availability_zone                     = optional(string)
+    backup_retention_period               = optional(number)
+    backup_target                         = optional(string)
+    backup_window                         = optional(string)
+    ca_cert_identifier                    = optional(string)
+    character_set_name                    = optional(string)
+    copy_tags_to_snapshot                 = optional(bool)
+    custom_iam_instance_profile           = optional(string)
+    customer_owned_ip_enabled             = optional(bool)
+    database_insights_mode                = optional(string)
+    db_name                               = optional(string)
+    db_subnet_group_name                  = optional(string)
+    dedicated_log_volume                  = optional(bool)
+    delete_automated_backups              = optional(bool)
+    deletion_protection                   = optional(bool)
+    domain                                = optional(string)
+    domain_auth_secret_arn                = optional(string)
+    domain_dns_ips                        = optional(list(string))
+    domain_fqdn                           = optional(string)
+    domain_iam_role_name                  = optional(string)
+    domain_ou                             = optional(string)
+    enabled_cloudwatch_logs_exports       = optional(set(string))
+    engine                                = optional(string)
+    engine_lifecycle_support              = optional(string)
+    engine_version                        = optional(string)
+    final_snapshot_identifier             = optional(string)
+    iam_database_authentication_enabled   = optional(bool)
+    identifier                            = optional(string)
+    identifier_prefix                     = optional(string)
+    iops                                  = optional(number)
+    kms_key_id                            = optional(string)
+    license_model                         = optional(string)
     maintenance_window                    = optional(string)
     manage_master_user_password           = optional(bool)
     master_user_secret_kms_key_id         = optional(string)
@@ -108,58 +149,23 @@ EOT
     performance_insights_enabled          = optional(bool)
     performance_insights_kms_key_id       = optional(string)
     performance_insights_retention_period = optional(number)
-    upgrade_storage_config                = optional(bool)
-    timezone                              = optional(string)
-    tags_all                              = optional(map(string))
-    tags                                  = optional(map(string))
-    storage_type                          = optional(string)
-    storage_throughput                    = optional(number)
-    license_model                         = optional(string)
-    storage_encrypted                     = optional(bool)
-    skip_final_snapshot                   = optional(bool)
-    replicate_source_db                   = optional(string)
-    replica_mode                          = optional(string)
-    region                                = optional(string)
-    publicly_accessible                   = optional(bool)
     port                                  = optional(number)
+    publicly_accessible                   = optional(bool)
+    region                                = optional(string)
+    replica_mode                          = optional(string)
+    replicate_source_db                   = optional(string)
+    skip_final_snapshot                   = optional(bool)
     snapshot_identifier                   = optional(string)
-    kms_key_id                            = optional(string)
-    iops                                  = optional(number)
-    identifier_prefix                     = optional(string)
-    database_insights_mode                = optional(string)
-    customer_owned_ip_enabled             = optional(bool)
-    custom_iam_instance_profile           = optional(string)
-    copy_tags_to_snapshot                 = optional(bool)
-    character_set_name                    = optional(string)
-    ca_cert_identifier                    = optional(string)
-    db_name                               = optional(string)
-    backup_window                         = optional(string)
-    backup_retention_period               = optional(number)
-    availability_zone                     = optional(string)
-    auto_minor_version_upgrade            = optional(bool)
-    apply_immediately                     = optional(bool)
-    allow_major_version_upgrade           = optional(bool)
-    allocated_storage                     = optional(number)
-    backup_target                         = optional(string)
+    storage_encrypted                     = optional(bool)
+    storage_throughput                    = optional(number)
+    storage_type                          = optional(string)
+    tags                                  = optional(map(string))
+    tags_all                              = optional(map(string))
+    timezone                              = optional(string)
+    upgrade_storage_config                = optional(bool)
     username                              = optional(string)
-    db_subnet_group_name                  = optional(string)
-    delete_automated_backups              = optional(bool)
-    identifier                            = optional(string)
-    iam_database_authentication_enabled   = optional(bool)
-    final_snapshot_identifier             = optional(string)
-    engine_version                        = optional(string)
-    engine_lifecycle_support              = optional(string)
-    engine                                = optional(string)
-    dedicated_log_volume                  = optional(bool)
-    enabled_cloudwatch_logs_exports       = optional(set(string))
-    domain_iam_role_name                  = optional(string)
-    domain_fqdn                           = optional(string)
-    domain_dns_ips                        = optional(list(string))
-    domain_auth_secret_arn                = optional(string)
-    domain                                = optional(string)
-    deletion_protection                   = optional(bool)
-    domain_ou                             = optional(string)
     vpc_security_group_ids                = optional(set(string))
+    warning_event_categories              = optional(set(string))
     blue_green_update = optional(object({
       enabled = optional(bool)
     }))
@@ -177,6 +183,11 @@ EOT
       source_engine         = string
       source_engine_version = string
     }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
@@ -189,10 +200,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.db_instances : (
+        v.backup_target == null || (contains(["outposts", "region"], v.backup_target))
+      )
+    ])
+    error_message = "must be one of: \"outposts\", \"region\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.db_instances : (
         v.custom_iam_instance_profile == null || (can(regex("^AWSRDSCustom.*$", v.custom_iam_instance_profile)))
       )
     ])
     error_message = "must begin with AWSRDSCustom"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.db_instances : (
+        v.enabled_cloudwatch_logs_exports == null || (alltrue([for x in v.enabled_cloudwatch_logs_exports : contains(["agent", "alert", "audit", "diag.log", "error", "general", "iam-db-auth-error", "listener", "notify.log", "oemagent", "postgresql", "slowquery", "trace", "upgrade"], x)]))
+      )
+    ])
+    error_message = "must be one of: \"agent\", \"alert\", \"audit\", \"diag.log\", \"error\", \"general\", \"iam-db-auth-error\", \"listener\", \"notify.log\", \"oemagent\", \"postgresql\", \"slowquery\", \"trace\", \"upgrade\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.db_instances : (
+        v.engine_lifecycle_support == null || (contains(["open-source-rds-extended-support", "open-source-rds-extended-support-disabled"], v.engine_lifecycle_support))
+      )
+    ])
+    error_message = "must be one of: \"open-source-rds-extended-support\", \"open-source-rds-extended-support-disabled\""
   }
   validation {
     condition = alltrue([
@@ -221,11 +256,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.db_instances : (
+        v.network_type == null || (contains(["DUAL", "IPV4"], v.network_type))
+      )
+    ])
+    error_message = "must be one of: \"DUAL\", \"IPV4\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.db_instances : (
         v.performance_insights_retention_period == null || ((contains([7, 731], v.performance_insights_retention_period)) || ((v.performance_insights_retention_period % 31) == 0))
       )
     ])
     error_message = "any of: must be one of: 7, 731; must be divisible by 31"
   }
-  # Note: 22 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 18 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

@@ -2,6 +2,42 @@ resource "aws_db_instance" "db_instances" {
   for_each = var.db_instances
 
   instance_class                        = each.value.instance_class
+  allocated_storage                     = each.value.allocated_storage
+  allow_major_version_upgrade           = each.value.allow_major_version_upgrade
+  apply_immediately                     = each.value.apply_immediately
+  auto_minor_version_upgrade            = each.value.auto_minor_version_upgrade
+  availability_zone                     = each.value.availability_zone
+  backup_retention_period               = each.value.backup_retention_period
+  backup_target                         = each.value.backup_target
+  backup_window                         = each.value.backup_window
+  ca_cert_identifier                    = each.value.ca_cert_identifier
+  character_set_name                    = each.value.character_set_name
+  copy_tags_to_snapshot                 = each.value.copy_tags_to_snapshot
+  custom_iam_instance_profile           = each.value.custom_iam_instance_profile
+  customer_owned_ip_enabled             = each.value.customer_owned_ip_enabled
+  database_insights_mode                = each.value.database_insights_mode
+  db_name                               = each.value.db_name
+  db_subnet_group_name                  = each.value.db_subnet_group_name
+  dedicated_log_volume                  = each.value.dedicated_log_volume
+  delete_automated_backups              = each.value.delete_automated_backups
+  deletion_protection                   = each.value.deletion_protection
+  domain                                = each.value.domain
+  domain_auth_secret_arn                = each.value.domain_auth_secret_arn
+  domain_dns_ips                        = each.value.domain_dns_ips
+  domain_fqdn                           = each.value.domain_fqdn
+  domain_iam_role_name                  = each.value.domain_iam_role_name
+  domain_ou                             = each.value.domain_ou
+  enabled_cloudwatch_logs_exports       = each.value.enabled_cloudwatch_logs_exports
+  engine                                = each.value.engine
+  engine_lifecycle_support              = each.value.engine_lifecycle_support
+  engine_version                        = each.value.engine_version
+  final_snapshot_identifier             = each.value.final_snapshot_identifier
+  iam_database_authentication_enabled   = each.value.iam_database_authentication_enabled
+  identifier                            = each.value.identifier
+  identifier_prefix                     = each.value.identifier_prefix
+  iops                                  = each.value.iops
+  kms_key_id                            = each.value.kms_key_id
+  license_model                         = each.value.license_model
   maintenance_window                    = each.value.maintenance_window
   manage_master_user_password           = each.value.manage_master_user_password
   master_user_secret_kms_key_id         = each.value.master_user_secret_kms_key_id
@@ -19,58 +55,23 @@ resource "aws_db_instance" "db_instances" {
   performance_insights_enabled          = each.value.performance_insights_enabled
   performance_insights_kms_key_id       = each.value.performance_insights_kms_key_id
   performance_insights_retention_period = each.value.performance_insights_retention_period
-  upgrade_storage_config                = each.value.upgrade_storage_config
-  timezone                              = each.value.timezone
-  tags_all                              = each.value.tags_all
-  tags                                  = each.value.tags
-  storage_type                          = each.value.storage_type
-  storage_throughput                    = each.value.storage_throughput
-  license_model                         = each.value.license_model
-  storage_encrypted                     = each.value.storage_encrypted
-  skip_final_snapshot                   = each.value.skip_final_snapshot
-  replicate_source_db                   = each.value.replicate_source_db
-  replica_mode                          = each.value.replica_mode
-  region                                = each.value.region
-  publicly_accessible                   = each.value.publicly_accessible
   port                                  = each.value.port
+  publicly_accessible                   = each.value.publicly_accessible
+  region                                = each.value.region
+  replica_mode                          = each.value.replica_mode
+  replicate_source_db                   = each.value.replicate_source_db
+  skip_final_snapshot                   = each.value.skip_final_snapshot
   snapshot_identifier                   = each.value.snapshot_identifier
-  kms_key_id                            = each.value.kms_key_id
-  iops                                  = each.value.iops
-  identifier_prefix                     = each.value.identifier_prefix
-  database_insights_mode                = each.value.database_insights_mode
-  customer_owned_ip_enabled             = each.value.customer_owned_ip_enabled
-  custom_iam_instance_profile           = each.value.custom_iam_instance_profile
-  copy_tags_to_snapshot                 = each.value.copy_tags_to_snapshot
-  character_set_name                    = each.value.character_set_name
-  ca_cert_identifier                    = each.value.ca_cert_identifier
-  db_name                               = each.value.db_name
-  backup_window                         = each.value.backup_window
-  backup_retention_period               = each.value.backup_retention_period
-  availability_zone                     = each.value.availability_zone
-  auto_minor_version_upgrade            = each.value.auto_minor_version_upgrade
-  apply_immediately                     = each.value.apply_immediately
-  allow_major_version_upgrade           = each.value.allow_major_version_upgrade
-  allocated_storage                     = each.value.allocated_storage
-  backup_target                         = each.value.backup_target
+  storage_encrypted                     = each.value.storage_encrypted
+  storage_throughput                    = each.value.storage_throughput
+  storage_type                          = each.value.storage_type
+  tags                                  = each.value.tags
+  tags_all                              = each.value.tags_all
+  timezone                              = each.value.timezone
+  upgrade_storage_config                = each.value.upgrade_storage_config
   username                              = each.value.username
-  db_subnet_group_name                  = each.value.db_subnet_group_name
-  delete_automated_backups              = each.value.delete_automated_backups
-  identifier                            = each.value.identifier
-  iam_database_authentication_enabled   = each.value.iam_database_authentication_enabled
-  final_snapshot_identifier             = each.value.final_snapshot_identifier
-  engine_version                        = each.value.engine_version
-  engine_lifecycle_support              = each.value.engine_lifecycle_support
-  engine                                = each.value.engine
-  dedicated_log_volume                  = each.value.dedicated_log_volume
-  enabled_cloudwatch_logs_exports       = each.value.enabled_cloudwatch_logs_exports
-  domain_iam_role_name                  = each.value.domain_iam_role_name
-  domain_fqdn                           = each.value.domain_fqdn
-  domain_dns_ips                        = each.value.domain_dns_ips
-  domain_auth_secret_arn                = each.value.domain_auth_secret_arn
-  domain                                = each.value.domain
-  deletion_protection                   = each.value.deletion_protection
-  domain_ou                             = each.value.domain_ou
   vpc_security_group_ids                = each.value.vpc_security_group_ids
+  warning_event_categories              = each.value.warning_event_categories
 
   dynamic "blue_green_update" {
     for_each = each.value.blue_green_update != null ? [each.value.blue_green_update] : []
@@ -98,6 +99,15 @@ resource "aws_db_instance" "db_instances" {
       ingestion_role        = s3_import.value.ingestion_role
       source_engine         = s3_import.value.source_engine
       source_engine_version = s3_import.value.source_engine_version
+    }
+  }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      update = timeouts.value.update
     }
   }
 }
